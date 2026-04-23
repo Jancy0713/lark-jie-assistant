@@ -1,0 +1,28 @@
+{
+  "oc_c22ec9804f0cae7db6a638994067f2d6": {
+    "name": "十二 出生日期: 2024-10-02 性别: 女 胎龄: 39+3 出生体重kg: 4.7 出生身高cm: 53 过敏备注: 暂无 医疗备注: 出生时卵圆孔未闭",
+    "birth_date": "",
+    "gender": "",
+    "gestational_age": "",
+    "birth_weight_kg": null,
+    "birth_height_cm": null,
+    "allergy_notes": "",
+    "medical_notes": "",
+    "chat_id": "oc_c22ec9804f0cae7db6a638994067f2d6",
+    "updated_at": "2026-04-21T14:03:32.449Z",
+    "created_at": "2026-04-21T14:03:32.449Z"
+  },
+  "test-e2e-chat": {
+    "name": "",
+    "birth_date": "",
+    "gender": "",
+    "gestational_age": "",
+    "birth_weight_kg": null,
+    "birth_height_cm": null,
+    "allergy_notes": "",
+    "medical_notes": "",
+    "chat_id": "test-e2e-chat",
+    "created_at": "2026-04-22T11:16:46.304Z",
+    "updated_at": "2026-04-23T03:04:24.472Z"
+  }
+}

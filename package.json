@@ -1,0 +1,17 @@
+{
+  "scripts": {
+    "start": "./start.sh",
+    "start:assistant": "./apps/assistant/start.sh",
+    "start:baby": "./apps/baby/start.sh",
+    "report:daily": "node scripts/generate-daily-report.js",
+    "report:today": "node scripts/generate-daily-report.js",
+    "check": "node --check app.js",
+    "test:smoke": "node scripts/test-note-smoke.js",
+    "test:baby": "node scripts/test-baby-e2e.js",
+    "test:baby:multi": "node scripts/test-baby-e2e.js --rounds 3",
+    "test:baby:verbose": "node scripts/test-baby-e2e.js --verbose"
+  },
+  "dependencies": {
+    "@larksuiteoapi/node-sdk": "^1.60.0"
+  }
+}
