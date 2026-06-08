@@ -68,7 +68,12 @@ function createBabyService(deps) {
           event.parsed = item.record;
           event.parse_status = 'standardized';
         } else if (item.text) {
-          const parsed = await parser.parseBabyRecordContent(item.text);
+          const prefix = [];
+          // 解析时不需要带入日期，只要带入时间线索，以免大模型破坏 HH:mm 规约
+          // if (item.date_hint) prefix.push(`日期:${item.date_hint}`);
+          if (item.time_hint) prefix.push(`时间:${item.time_hint}`);
+          const fullText = prefix.length > 0 ? `[${prefix.join(' ')}] ${item.text}` : item.text;
+          const parsed = await parser.parseBabyRecordContent(fullText);
           event.parsed = parsed.payload;
           event.parse_status = parsed.parse_status;
           event.parse_error = parsed.parse_error || '';
@@ -261,26 +266,30 @@ function createBabyService(deps) {
         '5. chat: 兜底闲聊或非业务输入',
         '',
         '### 可用工具 (Tool List)',
-        '1. get_profile(chat_id): 查看宝宝档案。仅限 intent=init',
-        '2. upsert_profile(chat_id, profile): 初始化或更新宝宝档案。仅限 intent=init',
-        '3. save_record(chat_id, input_mode, records[]): 保存宝宝记录。仅限 intent=record',
+        '1. get_profile(): 查看宝宝档案。仅限 intent=init',
+        '2. upsert_profile(profile): 初始化或更新宝宝档案。仅限 intent=init',
+        '3. save_record(input_mode, records[]): 保存宝宝记录。仅限 intent=record',
         '   - input_mode: text (自然语言) | standard (标准格式)',
         '   - records[] 项包含 text, date_hint, time_hint',
         '   - 提醒：关注记录中的 奶量/水分/辅食(Feeding), 睡眠质量/夜醒(Sleep), 排便性状/颜色(Poop), 疹子/情绪(Rash/Mood), 体温/体重(Vitals), 症状/就医/接种(Medical)',
-        '4. get_report(chat_id, report_type, start_date, end_date, format): 获取报表。仅限 intent=get_report',
+        '4. get_report(report_type, start_date, end_date, format): 获取报表。仅限 intent=get_report',
         '   - report_type: daily_log|daily_report|weekly_report|monthly_report',
-        '5. get_metrics(chat_id, start_date, end_date, metrics[]): 获取统计指标。仅限 intent=analyze',
-        '6. analyze(chat_id, question, start_date, end_date): 深度分析。仅限 intent=analyze',
+        '5. get_metrics(start_date, end_date, metrics[]): 获取统计指标。仅限 intent=analyze',
+        '6. analyze(question, start_date, end_date): 深度分析。仅限 intent=analyze',
         '',
-        '### 输出格式',
-        '只输出 JSON，不要输出代码块，不要附加解释。',
+        '### 输出格式（极其重要）',
+        '1. 必须且只能输出一个合法的单层 JSON 对象。不要输出 Markdown 代码块 (```json)，不要添加解释。',
+        '2. 严禁在 JSON 结束后附加任何解释或额外的 JSON 对象（严禁出现 `{},{}` 格式）。',
+        '3. 如果无法判断意图，请返回 intent="chat"，tool_call=null。',
+        '4. 绝对禁止输出类似“系统卡顿”、“模型维护”等模拟系统故障的解释文本，必须保持工具调用的结构完整。',
+        '4. chat_id 字段由系统自动注入，返回 JSON 时将 chat_id 统一填为 "default" 即可，绝对不要向用户提问。',
         '格式样例：',
-        '{"intent":"record","reason":"用户描述了喂奶和睡觉","tool_call":{"name":"save_record","arguments":{"chat_id":"...","input_mode":"text","records":[{"text":"喝奶180ml","date_hint":"' + dateKey + '","time_hint":"08:00"}]}},"reply_style":"brief"}',
+        '{"intent":"record","reason":"用户描述了喂奶和睡觉","tool_call":{"name":"save_record","arguments":{"chat_id":"default","input_mode":"text","records":[{"text":"喝奶180ml","date_hint":"' + dateKey + '","time_hint":"08:00"}]}},"reply_style":"brief"}',
         '',
         '### 约束规则',
         '1. 今天日期是：' + dateKey,
         '2. analyze 意图通常需要先调用 get_report 或 get_metrics 获取数据背景。',
-        '3. 如果是普通闲聊，tool_call 为 null。',
+        '3. 如果消息包含体温、奶量、排便、睡觉等生活琐事，一律判定为 intent="record"。',
         '4. reply_style 可选：brief (简短), warm_brief (亲切简短), structured (结构化)。',
         '',
         '用户消息：',

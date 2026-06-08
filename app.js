@@ -396,7 +396,9 @@ async function runHermesPrompt(prompt) {
   console.log('[Hermes] raw stderr length:', stderr ? stderr.length : 0);
 
   const mergedOutput = [stdout, stderr].filter(Boolean).join('\n').trim();
-  if (!mergedOutput) {
+  if (mergedOutput) {
+    console.log('[Hermes] raw output (first 2000 chars):', mergedOutput.slice(0, 2000));
+  } else {
     throw new Error('Hermes CLI returned empty output');
   }
 

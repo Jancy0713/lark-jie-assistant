@@ -43,32 +43,224 @@ function createBabyParser(deps) {
   }
 
   async function generateBabyRecordEnrichment(content) {
+    const categories = await detectCategories(content);
+    if (!categories || categories.length === 0) {
+      return normalizeBabyParsedPayload({ summary: buildTitleFromText(content) }, content);
+    }
+
+    const tasks = [];
+    const partialObj = {};
+
+    categories.forEach(cat => {
+      switch (cat) {
+        case 'feeding':
+          tasks.push(extractFeeding(content).then(res => { 
+            partialObj.feeding = res; 
+            if (res && res.spit_up_events) partialObj.spit_up_events = res.spit_up_events;
+          }));
+          break;
+        case 'sleep':
+          tasks.push(extractSleep(content).then(res => { partialObj.sleep = res; }));
+          break;
+        case 'poop':
+          tasks.push(extractPoop(content).then(res => { partialObj.poop = res; }));
+          break;
+        case 'rash':
+          tasks.push(extractRash(content).then(res => { partialObj.rash = res; }));
+          break;
+        case 'medical_and_vitals':
+          tasks.push(extractMedicalAndVitals(content).then(res => { 
+            if (!res) return;
+            partialObj.vitals = res.vitals; 
+            partialObj.medication = res.medication;
+            partialObj.medication_events = res.medication_events;
+            partialObj.abnormal_signs = res.abnormal_signs;
+            partialObj.symptoms = res.symptoms;
+            partialObj.symptom_events = res.symptom_events;
+            partialObj.vaccinations = res.vaccinations;
+            partialObj.medical_visit_events = res.medical_visit_events;
+            partialObj.allergy_food_observation_events = res.allergy_food_observation_events;
+            partialObj.measurement_events = res.measurement_events;
+          }));
+          break;
+        case 'daily_care_and_mood':
+          tasks.push(extractDailyCareAndMood(content).then(res => {
+            if (!res) return;
+            partialObj.mood = res.mood;
+            partialObj.activity = res.activity;
+            partialObj.care_events = res.care_events;
+            partialObj.crying_events = res.crying_events;
+            partialObj.bedtime_routine_events = res.bedtime_routine_events;
+            partialObj.behavior_events = res.behavior_events;
+            partialObj.milestone_events = res.milestone_events;
+            partialObj.urine_events = res.urine_events;
+            partialObj.questions = res.questions;
+          }));
+          break;
+      }
+    });
+
+    console.log('[Baby Parser] detected categories:', categories);
+    await Promise.allSettled(tasks);
+    console.log('[Baby Parser] all extraction tasks settled');
+
+    partialObj.summary = await extractSummary(content);
+
+    return normalizeBabyParsedPayload(partialObj, content);
+  }
+
+  async function extractSummary(content) {
     const prompt = [
-      '你是一个宝宝日常记录整理器。',
-      '请把家长输入的一段自然语言记录整理成结构化 JSON。',
-      '只输出 JSON，不要输出代码块，不要附加解释。',
-      'JSON 结构必须为：',
-      '{"summary":"","feeding":{"milk_ml_total":null,"foods":[],"water_ml_total":null,"night_feeding_count":null,"notes":[],"sessions":[{"time":"","type":"","amount_ml":null,"item":"","notes":""}]},"sleep":{"nap_count":null,"night_wake_count":null,"sleep_quality":"","notes":[],"sessions":[{"type":"","start_time":"","end_time":"","duration_minutes":null,"quality":"","notes":""}],"wake_actions":[{"time":"","action":"","duration_minutes":null,"notes":""}]},"poop":{"count":null,"descriptions":[],"abnormal":null,"events":[{"time":"","texture":"","color":"","abnormal":null,"notes":""}]},"rash":{"present":null,"locations":[],"descriptions":[],"events":[{"time":"","location":"","severity":"","description":""}]},"mood":{"tags":[],"notes":[]},"activity":[],"medication":[],"medication_events":[{"time":"","name":"","dose":"","unit":"","reason":"","notes":""}],"abnormal_signs":[],"questions":[],"vitals":{"temperature_c":null,"weight_kg":null,"events":[{"time":"","temperature_c":null,"notes":""}]},"symptoms":[],"symptom_events":[{"time":"","symptom":"","severity":"","notes":""}],"spit_up_events":[{"time":"","amount":"","after_feeding_minutes":null,"notes":""}],"vaccinations":[{"date":"","time":"","name":"","dose":"","site":"","reaction":"","notes":""}],"urine_events":[{"time":"","count":null,"amount":"","color":"","odor":"","notes":""}],"measurement_events":[{"date":"","time":"","weight_kg":null,"height_cm":null,"head_circumference_cm":null,"notes":""}],"medical_visit_events":[{"date":"","time":"","hospital":"","department":"","reason":"","doctor_advice":"","diagnosis_text":"","notes":""}],"allergy_food_observation_events":[{"date":"","time":"","food":"","is_new_food":null,"reaction":"","severity":"","notes":""}],"care_events":[{"time":"","type":"","product_name":"","brand":"","body_part":"","duration_minutes":null,"notes":""}],"crying_events":[{"time":"","duration_minutes":null,"severity":"","suspected_reason_observed":"","resolved_by":"","notes":""}],"bedtime_routine_events":[{"time":"","steps":[],"duration_minutes":null,"notes":""}],"behavior_events":[{"time":"","behavior":"","count":null,"duration_minutes":null,"severity":"","context":"","notes":""}],"milestone_events":[{"date":"","type":"","skill":"","first_time":null,"notes":""}],"attachments":[],"tags":[]}',
-      '要求：',
-      '1. 不要编造数量、时间和结论。',
-      '2. 没提到的字段保持 null 或空数组。',
-      '3. summary 用中文简短概括当天新增记录。',
-      '4. abnormal_signs 只放明显需要关注的异常。',
-      '5. questions 只放家长原文中显式表达的疑问。',
-      '6. 如果原文提到了具体时间或单次事件，尽量写入 sessions 或 events。',
-      '7. 不能做医疗诊断。',
+      '你是一个总结助手，请用1到2句话（中文，不要特殊标点和换行）总结以下记录：',
+      content
+    ].join('\n');
+    const out = await runHermesPrompt(prompt);
+    return out ? String(out).replace(/['"]/g, '').trim() : buildTitleFromText(content);
+  }
+
+  async function detectCategories(content) {
+    const prompt = [
+      '你是一个分类检测器。请分析以下自然语言记录，判断它包含哪些维度的信息。',
+      '只返回一个严格的 JSON 字符串数组，不要包含其他任何文本。即使只有1个元素也要放在数组中。如没意义，返回 []。',
+      '可选的分类标签限定为以下6个字符串：',
+      '"feeding": 吃奶、喝奶、【亲喂】、喂母乳、喝水、辅食（面条、牛肝菌、肉末、米粉等）、喂养相关、吐奶',
+      '"sleep": 睡觉、午睡、黑夜觉、夜醒、睡前安抚、起床',
+      '"poop": 排便、【拉了一次】、拉了、拉粑粑、换大便尿布、大便频率/颜色/性状',
+      '"rash": 起红疹、湿疹、红屁股等皮肤问题',
+      '"medical_and_vitals": 发烧、量体温、打针用药、身高体重、看病过敏等',
+      '"daily_care_and_mood": 洗澡、刷牙、情绪、活动玩耍、哭闹、单纯小便尿布、新技能【里程碑】（如学会翻身、漱口、吐水、爬行、走路）',
       '',
-      '用户记录：',
-      content,
+      '示例：["feeding", "poop"]',
+      '',
+      '记录：',
+      content
     ].join('\n');
 
     const rawOutput = await runHermesPrompt(prompt);
-    const parsed = parseHermesJsonObject(rawOutput);
-    if (!parsed || typeof parsed !== 'object') {
-      return null;
+    let parsed = null;
+    try {
+      if (rawOutput) {
+        const match = rawOutput.match(/\[[\s\S]*\]/);
+        if (match) {
+          parsed = JSON.parse(match[0]);
+        }
+      }
+    } catch (e) {
+      console.error('[Baby Parser] Categories parse error:', e);
     }
+    return Array.isArray(parsed) ? parsed : [];
+  }
 
-    return normalizeBabyParsedPayload(parsed, content);
+  async function extractFeeding(content) {
+    const prompt = [
+      '请仅提取和【喂养(Feeding)】相关的信息，整理成 JSON 格式。',
+      '只输出 JSON，不要输出代码块，不要附加解释。',
+      'JSON 结构必须为：',
+      '{"milk_ml_total":null,"foods":[],"water_ml_total":null,"night_feeding_count":null,"breast_feeding_count":null,"breast_feeding_duration_mins":null,"notes":[],"spit_up_events":[{"time":"","amount":"","after_feeding_minutes":null,"notes":""}],"sessions":[{"time":"","type":"","amount_ml":null,"item":"","notes":""}]}',
+      '要求：',
+      '0. 【时间格式规则】如果含有明确钟点，`time` 字段统一转为 HH:mm（如 11:30，绝不要带日期）；若只有模糊时段，填“早上/中午/下午/晚上/深夜”。',
+      '1. 若提到具体时间（如“早上”、“11:30”、“中午”、“夜里两点”），绝对必须写入 `sessions` 数组中，`time` 填入具体描述，并提取单次行为，不要只给总和！',
+      '2. 【重要】亲喂识别：对于母乳亲喂（含“亲喂”、“喂母乳”），必须提取单次亲喂记录到 sessions 中（type="breast_milk"），同时汇总次数到 breast_feeding_count，总时长到 breast_feeding_duration_mins。',
+      '3. 【重要】辅食（food）识别：包括面条、米粉、主食及各种配菜（鱼、肉末、细菌、蔬菜等）。只要提到进食了非奶类食物，sessions 里的 type 必须标记为 "food"，并将名称写入 item 中。',
+      '4. 【重要】饮水统计：如果涉及喝水，请务必提取 ml 数并汇总到 `water_ml_total`。若提到“喝了50ml水”，则汇总 50。',
+      '5. 未提到保持 null 或空数组，不编造。',
+      '6. 请严格限制 sessions 里的 `type` 字段，只能从这几个值中选取：["breast_milk", "milk_bottle", "water", "food", "other"]。',
+      '',
+      '记录：',
+      content
+    ].join('\n');
+    return parseHermesJsonObject(await runHermesPrompt(prompt)) || {};
+  }
+
+  async function extractSleep(content) {
+    const prompt = [
+      '请仅提取和【睡眠(Sleep)】相关的信息，整理成 JSON 格式。',
+      '只输出 JSON，不要输出代码块。',
+      '结构为：',
+      '{',
+      '  "nap_count": 整数。当前输入中提到的白天小睡总次数。若提到了一段午睡则填 1。若未提及任何睡眠则填 null。',
+      '  "night_wake_count": 整数。昨晚夜醒总次数（如醒了3次填 3）。',
+      '  "sleep_quality":"",',
+      '  "notes":[],',
+      '  "sessions":[{"type":"","start_time":"","end_time":"","duration_minutes":null,"quality":"","notes":""}],',
+      '  "wake_actions":[{"time":"","action":"","duration_minutes":null,"notes":""}]',
+      '}',
+      '要求：',
+      '0. 【时间格式规则】如果含有明确钟点，`time` 等字段统一转为 HH:mm（如 11:30，绝不要带日期）；若只有模糊时段，填“早上/中午/下午/晚上/深夜”。',
+      '1. 若提到具体时间段或节点，务必填入 sessions 和 wake_actions。不要编造数据。',
+      '2. 【重要】夜醒计数：`night_wake_count` 应当基于文中提到的夜间醒来次数（如“醒了3次”或列举了3个夜间醒来时间点）进行统计。',
+      '3. 请严格限制 sessions 里的 `type` 字段，只能选择：["nap" (白天的觉/小睡/午休/下午觉), "night_sleep" (夜间睡眠), "night_wake" (夜间醒来), "other"]。',
+      '4. 【重要】起床识别：如果提到“早上8:15起床”，请在 wake_actions 中记录时间 "08:15"，action 为 "起床"。',
+      '',
+      '记录：',
+      content
+    ].join('\n');
+    return parseHermesJsonObject(await runHermesPrompt(prompt)) || {};
+  }
+
+  async function extractPoop(content) {
+    const prompt = [
+      '请仅提取和【排便(Poop)】相关的信息，整理成 JSON 格式。',
+      '只输出 JSON，不要输出代码块。',
+      '结构为：',
+      '{"count":null,"descriptions":[],"abnormal":null,"events":[{"time":"","texture":"","color":"","abnormal":null,"notes":""}]}',
+      '要求：',
+      '1. 【时间格式规则】如果含有明确钟点，`time` 字段统一转为 HH:mm（如 11:30，绝不要带日期）；若只有模糊时段，填“早上/中午/下午/晚上/深夜”。',
+      '2. 【重要】次数统计：若文中提到“拉了一次”、“排便”、“拉了”、“拉粑粑”或“排便中等量”，`count` 字段必须填写对应的数字（如 1）。绝对不要在有排便事实时保留 count 为 null。',
+      '',
+      '记录：',
+      content
+    ].join('\n');
+    return parseHermesJsonObject(await runHermesPrompt(prompt)) || {};
+  }
+
+  async function extractRash(content) {
+    const prompt = [
+      '请仅提取和【红疹/皮肤(Rash)】相关的信息，整理成 JSON 格式。',
+      '只输出 JSON。',
+      '结构：',
+      '{"present":null,"locations":[],"descriptions":[],"events":[{"time":"","location":"","severity":"","description":""}]}',
+      '要求：',
+      '1. 【时间格式规则】如果含有明确钟点，`time` 字段统一转为 HH:mm（如 11:30，绝不要带日期）；若只有模糊时段，填“早上/中午/下午/晚上/深夜”。',
+      '',
+      '记录：',
+      content
+    ].join('\n');
+    return parseHermesJsonObject(await runHermesPrompt(prompt)) || {};
+  }
+
+  async function extractMedicalAndVitals(content) {
+    const prompt = [
+      '请仅提取和【医疗与体征(Medical)】相关的信息，整理成 JSON 格式。',
+      '只输出 JSON。',
+      '结构：',
+      '{"medication":[],"medication_events":[{"time":"","name":"","dose":"","unit":"","reason":"","notes":""}],"abnormal_signs":[],"vitals":{"temperature_c":null,"weight_kg":null,"events":[{"time":"","temperature_c":null,"notes":""}]},"symptoms":[],"symptom_events":[{"time":"","symptom":"","severity":"","notes":""}],"vaccinations":[{"date":"","time":"","name":"","dose":"","site":"","reaction":"","notes":""}],"measurement_events":[{"date":"","time":"","weight_kg":null,"height_cm":null,"head_circumference_cm":null,"notes":""}],"medical_visit_events":[{"date":"","time":"","hospital":"","department":"","reason":"","doctor_advice":"","diagnosis_text":"","notes":""}],"allergy_food_observation_events":[{"date":"","time":"","food":"","is_new_food":null,"reaction":"","severity":"","notes":""}]}',
+      '要求：',
+      '1. 【时间格式规则】如果含有明确钟点，`time` 字段统一转为 HH:mm（如 11:30，绝不要带日期）；若只有模糊时段，填“早上/中午/下午/晚上/深夜”。',
+      '',
+      '记录：',
+      content
+    ].join('\n');
+    return parseHermesJsonObject(await runHermesPrompt(prompt)) || {};
+  }
+
+  async function extractDailyCareAndMood(content) {
+    const prompt = [
+      '请提取和【日常、情绪与里程碑】相关信息，整理成 JSON。',
+      '只输出 JSON。',
+      '结构：',
+      '{"mood":{"tags":[],"notes":[]},"activity":[],"questions":[],"urine_events":[{"time":"","count":null,"amount":"","color":"","odor":"","notes":""}],"care_events":[{"time":"","type":"","product_name":"","brand":"","body_part":"","duration_minutes":null,"notes":""}],"crying_events":[{"time":"","duration_minutes":null,"severity":"","suspected_reason_observed":"","resolved_by":"","notes":""}],"bedtime_routine_events":[{"time":"","steps":[],"duration_minutes":null,"notes":""}],"behavior_events":[{"time":"","behavior":"","count":null,"duration_minutes":null,"severity":"","context":"","notes":""}],"milestone_events":[{"date":"","type":"","skill":"","first_time":null,"notes":""}]}',
+      '要求：',
+      '1. 【时间格式规则】如果含有明确钟点，`time` 字段统一转为 HH:mm（如 11:30，绝不要带日期）；若只有模糊时段，填“早上/中午/下午/晚上/深夜”。',
+      '2. 【重要】护理与里程碑识别：',
+      '   - 刷牙、洗脸、洗澡 记录在 `care_events` 中，类型（type）填具体名称。',
+      '   - 漱口、吐水、翻身、说话、走路 等第一次学会的新技能记录在 `milestone_events` 中，并设置 `first_time`。',
+      '   - 哭闹记录在 `crying_events`。',
+      '',
+      '记录：',
+      content
+    ].join('\n');
+    return parseHermesJsonObject(await runHermesPrompt(prompt)) || {};
   }
 
   function buildFallbackBabyParsed(content) {
@@ -94,6 +286,14 @@ function createBabyParser(deps) {
           night_feeding_count: extractCountValue(
             text,
             /(夜里|夜奶|晚上吃奶)[^\d]{0,8}(\d+)\s*次/i
+          ),
+          breast_feeding_count: extractCountValue(
+            text,
+            /(亲喂|喂母乳)[^\d]{0,8}(\d+)\s*次/i
+          ),
+          breast_feeding_duration_mins: extractNullableDecimal(
+            text,
+            /(亲喂|喂母乳)[^\d]{0,12}?(\d+)\s*分钟/i
           ),
           notes: [],
           sessions: [],
@@ -185,6 +385,8 @@ function createBabyParser(deps) {
         foods: normalizeStringArray(feeding.foods, 10),
         water_ml_total: normalizeNullableNumber(feeding.water_ml_total),
         night_feeding_count: normalizeNullableNumber(feeding.night_feeding_count),
+        breast_feeding_count: normalizeNullableNumber(feeding.breast_feeding_count),
+        breast_feeding_duration_mins: normalizeNullableNumber(feeding.breast_feeding_duration_mins),
         notes: normalizeStringArray(feeding.notes, 10),
         sessions: normalizeBabyFeedingSessions(feeding.sessions),
       },
@@ -284,6 +486,18 @@ function createBabyParser(deps) {
             ['night_feeding_count', '夜奶次数'],
             errors,
             '夜奶次数'
+          ),
+          breast_feeding_count: readStandardNumber(
+            fieldMap,
+            ['breast_feeding_count', '亲喂次数'],
+            errors,
+            '亲喂次数'
+          ),
+          breast_feeding_duration_mins: readStandardNumber(
+            fieldMap,
+            ['breast_feeding_duration_mins', '亲喂时长', '亲喂时长分钟'],
+            errors,
+            '亲喂时长'
           ),
           notes: readStandardList(fieldMap, ['feeding_notes', '喂养备注']),
           sessions: readStandardFeedingSessions(readStandardValue(fieldMap, ['feeding_sessions', '喂养记录'])),

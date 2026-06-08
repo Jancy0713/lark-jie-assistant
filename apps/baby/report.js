@@ -790,14 +790,17 @@ function createBabyReportService(deps) {
     }
 
     lines.push(`总排便次数：${stats.poopTotal} 次`);
-    lines.push(`平均夜醒：${safeAverage(stats.nightWakeTotal, stats.days)} 次/天`);
+    const avgPrefix = stats.days > 1 ? '平均' : '';
+    const daySuffix = stats.days > 1 ? ' 次/天' : ' 次';
+
+    lines.push(`${avgPrefix}夜醒：${safeAverage(stats.nightWakeTotal, stats.days)}${daySuffix}`);
 
     if (stats.nightFeedTotal > 0) {
-      lines.push(`平均夜奶：${safeAverage(stats.nightFeedTotal, stats.days)} 次/天`);
+      lines.push(`${avgPrefix}夜奶：${safeAverage(stats.nightFeedTotal, stats.days)}${daySuffix}`);
     }
 
     if (stats.napTotal > 0) {
-      lines.push(`平均白天小睡：${safeAverage(stats.napTotal, stats.days)} 次/天`);
+      lines.push(`${avgPrefix}白天小睡：${safeAverage(stats.napTotal, stats.days)}${daySuffix}`);
     }
 
     if (stats.rashDays > 0) {

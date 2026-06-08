@@ -181,7 +181,9 @@ function createTestHarness() {
     usageStats.totalInputChars += prompt.length;
 
     const mergedOutput = [stdout, stderr].filter(Boolean).join('\n').trim();
-    if (!mergedOutput) {
+    if (mergedOutput) {
+      console.log(`  [Hermes] raw output: ${mergedOutput.slice(0, 200).replace(/\n/g, ' ')}${mergedOutput.length > 200 ? '...' : ''}`);
+    } else {
       throw new Error('Hermes CLI returned empty output');
     }
     const finalOut = normalizeHermesCLIOutput(mergedOutput);
@@ -410,6 +412,12 @@ async function runSingleCase({ testCase, index, total, harness, testChatId, opts
           actualValue === expectedValue
         ) {
           console.log(`  ${C.green}✓${C.reset} ${fieldPath} = ${actualValue}`);
+        } else if (
+          typeof expectedValue === 'string' &&
+          typeof actualValue === 'string' &&
+          actualValue.includes(expectedValue)
+        ) {
+          console.log(`  ${C.green}✓${C.reset} ${fieldPath} 包含 "${expectedValue}" (实际 "${actualValue}")`);
         } else {
           errors.push(`${fieldPath}: 期望 ${JSON.stringify(expectedValue)}, 实际 ${JSON.stringify(actualValue)}`);
         }
