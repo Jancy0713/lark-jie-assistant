@@ -2,23 +2,26 @@
 
 ## 1. 记录目标
 
-每日食谱项目需要同时记录“计划”和“实际”。
+每日食谱项目需要同时记录“计划”“实际”和“库存变化”。
 
 原因：
 
 - 计划菜单用于保证营养轮换和备菜效率。
 - 实际菜单用于反映家庭真实执行情况。
+- 库存变化用于下一次生成 1-3 天食谱。
 - 喜好和身体反馈用于后续迭代。
 
 ## 2. 建议数据文件
 
-后续如果接入代码，建议使用 JSONL：
+后续如果接入代码，建议使用 JSONL；当前文档结构先按 Markdown 维护：
 
-- `data/meal-plan/plans.jsonl`：每次生成的计划食谱。
-- `data/meal-plan/actuals.jsonl`：每天实际执行记录。
-- `data/meal-plan/preferences.jsonl`：稳定偏好和长期避雷记录。
+- `docs/meal-plan/user/fridge-inventory.md`：当前冰箱库存。
+- `docs/meal-plan/user/plans/YYYY-MM/YYYY-MM-DD.md`：每日计划和实际记录。
+- `docs/meal-plan/ai/rolling-30-days.md`：近 30 天滚动索引。
+- `docs/meal-plan/archives/YYYY-MM-summary.md`：超过 30 天后的月度归档摘要。
+- `docs/meal-plan/user/preferences-summary.md`：长期偏好和避雷。
 
-当前阶段先保留 schema 和人工记录模板。
+JSONL 可作为未来程序化入库方案，不作为当前主要入口。
 
 ## 3. 计划食谱记录结构
 
@@ -125,6 +128,13 @@
     "adjust": [],
     "avoid_next_time": [],
     "new_preference_candidates": []
+  },
+  "inventory_update": {
+    "consumed": [],
+    "added": [],
+    "still_available": [],
+    "possibly_finished": [],
+    "priority_next": []
   }
 }
 ```
@@ -179,6 +189,13 @@
 - 是否按限制吃:
 - 是否有不适:
 - 排便/尿路刺激相关备注:
+
+冰箱更新:
+- 今天消耗:
+- 新增食材:
+- 确认还有:
+- 可能没有了:
+- 需要优先吃:
 
 下次迭代:
 - 保留:

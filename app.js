@@ -5,18 +5,25 @@ const { createAssistantModule } = require('./apps/assistant/module');
 const { createAssistantService } = require('./apps/assistant/service');
 const { createBabyModule } = require('./apps/baby/module');
 const { createBabyService } = require('./apps/baby/service');
+const { createHealthModule } = require('./apps/health/module');
+const { createHealthService } = require('./apps/health/service');
 const {
   appendRawMessage,
   appendItem,
   appendBabyEvent,
+  appendHealthEvent,
   listItems,
   listBabyEvents,
   listBabyDailyRecords,
+  listHealthEvents,
   updateItems,
   updateBabyEvents,
   upsertBabyDailyRecord,
   getBabyProfile,
   upsertBabyProfile,
+  readHealthProfile,
+  writeHealthProfile,
+  writeHealthTables,
   readState,
   writeState,
 } = require('./lib/storage');
@@ -48,6 +55,7 @@ const BOT_MODE = normalizeBotMode(process.env.BOT_MODE || '');
 
 let assistantService = null;
 let babyService = null;
+let healthService = null;
 let currentBotModule = null;
 
 const config = {
@@ -226,6 +234,20 @@ function ensureServices() {
       upsertBabyDailyRecord,
       getBabyProfile,
       upsertBabyProfile,
+    });
+  }
+
+  if (!healthService) {
+    healthService = createHealthService({
+      config,
+      buildTitleFromText,
+      createRecordId,
+      getCurrentTimeParts,
+      appendHealthEvent,
+      listHealthEvents,
+      readHealthProfile,
+      writeHealthProfile,
+      writeHealthTables,
     });
   }
 }
@@ -434,7 +456,7 @@ function buildHermesQuery({ text, event, sender, message }) {
 
 function normalizeBotMode(value) {
   const normalized = String(value || '').trim().toLowerCase();
-  if (normalized === 'baby' || normalized === 'assistant') {
+  if (normalized === 'baby' || normalized === 'assistant' || normalized === 'health') {
     return normalized;
   }
 
@@ -443,6 +465,10 @@ function normalizeBotMode(value) {
 
 function isBabyMode() {
   return config.bot.mode === 'baby';
+}
+
+function isHealthMode() {
+  return config.bot.mode === 'health';
 }
 
 function createBotModule() {
@@ -467,8 +493,21 @@ function createBotModule() {
     executeBabyTool: babyService.executeBabyTool,
   };
 
+  const healthDeps = {
+    savePhRecord: healthService.savePhRecord,
+    saveMedicationRecord: healthService.saveMedicationRecord,
+    saveHealthNote: healthService.saveHealthNote,
+    getTodayHealthLog: healthService.getTodayHealthLog,
+    getRecentHealthLog: healthService.getRecentHealthLog,
+    getHealthProfileReply: healthService.getHealthProfileReply,
+  };
+
   if (isBabyMode()) {
     return createBabyModule(babyDeps);
+  }
+
+  if (isHealthMode()) {
+    return createHealthModule(healthDeps);
   }
 
   return createAssistantModule(assistantDeps);
