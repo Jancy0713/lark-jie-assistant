@@ -1,4 +1,5 @@
 const assert = require('node:assert/strict');
+const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 
@@ -263,6 +264,168 @@ function main() {
   assert.ok(checkResult.warnings.some((warning) => warning.kind === 'adult_structure'));
   assert.ok(checkResult.warnings.some((warning) => warning.kind === 'temporary_restriction'));
   assert.ok(checkResult.warnings.some((warning) => warning.kind === 'possible_inventory_mashup'));
+
+  const extraAdultDishResult = checkMealPlan({
+    targetDate: '2026-06-26',
+    snapshot: createEmptySnapshot('2026-06-26'),
+    dishMemory,
+    plan: {
+      date_key: '2026-06-26',
+      dishes: [
+        { name: '清蒸牛肉', meal_role: 'adult', type: 'meat', main_proteins: ['beef'] },
+        { name: '鸡肉杂蔬', meal_role: 'adult', type: 'mixed', main_proteins: ['chicken'] },
+        { name: '蒜蓉油麦菜', meal_role: 'adult', type: 'vegetarian', main_vegetables: ['油麦菜'] },
+        { name: '番茄汤', meal_role: 'adult', type: 'soup', main_vegetables: ['tomato'] }
+      ]
+    }
+  });
+  assert.ok(
+    extraAdultDishResult.warnings.some((warning) => warning.kind === 'adult_structure'),
+    'extra adult dishes outside the 2 meat/mixed + 1 vegetarian structure should warn'
+  );
+
+  const spicyAdultPlan = {
+    date_key: '2026-06-26',
+    dishes: [
+      {
+        name: '微辣牛肉',
+        meal_role: 'adult',
+        type: 'meat',
+        main_proteins: ['beef'],
+        main_vegetables: ['甜椒'],
+        flavor_tags: ['spicy']
+      },
+      {
+        name: '鸡肉杂蔬',
+        meal_role: 'adult',
+        type: 'mixed',
+        main_proteins: ['chicken'],
+        main_vegetables: ['胡萝卜'],
+        flavor_tags: ['light_savory']
+      },
+      {
+        name: '蒜蓉油麦菜',
+        meal_role: 'adult',
+        type: 'vegetarian',
+        main_vegetables: ['油麦菜'],
+        flavor_tags: ['garlic']
+      }
+    ]
+  };
+  const futureNoSpicyResult = checkMealPlan({
+    targetDate: '2026-06-30',
+    snapshot: {
+      ...createEmptySnapshot('2026-06-30'),
+      temporary_restrictions: [
+        { subject: 'family', rule: 'no_spicy', start_date: '2026-07-01', end_date: '2026-07-10' }
+      ]
+    },
+    dishMemory,
+    plan: spicyAdultPlan
+  });
+  assert.equal(
+    futureNoSpicyResult.warnings.some((warning) => warning.kind === 'temporary_restriction'),
+    false,
+    'future no_spicy restrictions should not warn before start_date'
+  );
+
+  const expiredNoSpicyResult = checkMealPlan({
+    targetDate: '2026-07-11',
+    snapshot: {
+      ...createEmptySnapshot('2026-07-11'),
+      temporary_restrictions: [
+        { subject: 'family', rule: 'no_spicy', start_date: '2026-07-01', end_date: '2026-07-10' }
+      ]
+    },
+    dishMemory,
+    plan: spicyAdultPlan
+  });
+  assert.equal(
+    expiredNoSpicyResult.warnings.some((warning) => warning.kind === 'temporary_restriction'),
+    false,
+    'expired no_spicy restrictions should not warn after end_date'
+  );
+
+  const activeNoSpicyResult = checkMealPlan({
+    targetDate: '2026-07-10',
+    snapshot: {
+      ...createEmptySnapshot('2026-07-10'),
+      temporary_restrictions: [
+        { subject: 'family', rule: 'no_spicy', start_date: '2026-07-01', end_date: '2026-07-10' }
+      ]
+    },
+    dishMemory,
+    plan: spicyAdultPlan
+  });
+  assert.ok(
+    activeNoSpicyResult.warnings.some((warning) => warning.kind === 'temporary_restriction'),
+    'active no_spicy restrictions should warn on inclusive end_date'
+  );
+
+  let scalarFieldResult;
+  assert.doesNotThrow(() => {
+    scalarFieldResult = checkMealPlan({
+      targetDate: '2026-06-26',
+      snapshot: {
+        ...createEmptySnapshot('2026-06-26'),
+        temporary_restrictions: [
+          { subject: 'family', rule: 'no_spicy', start_date: '2026-06-01', end_date: null },
+          {
+            subject: 'baby',
+            rule: 'avoid_sour_and_scratchy_food',
+            start_date: '2026-06-01',
+            end_date: null
+          }
+        ]
+      },
+      dishMemory,
+      plan: {
+        date_key: '2026-06-26',
+        dishes: [
+          {
+            name: '辣味牛肉',
+            meal_role: 'adult',
+            type: 'meat',
+            main_proteins: 'beef',
+            main_vegetables: ['甜椒'],
+            flavor_tags: 'spicy'
+          },
+          {
+            name: '番茄宝宝餐',
+            meal_role: 'baby_dedicated',
+            type: 'baby',
+            main_proteins: [],
+            main_vegetables: 'tomato',
+            flavor_tags: []
+          }
+        ]
+      }
+    });
+  });
+  assert.ok(
+    scalarFieldResult.warnings.some(
+      (warning) => warning.kind === 'temporary_restriction' && warning.dish === '辣味牛肉'
+    ),
+    'scalar flavor_tags should still trigger family no_spicy warnings'
+  );
+  assert.ok(
+    scalarFieldResult.warnings.some(
+      (warning) => warning.kind === 'temporary_restriction' && warning.dish === '番茄宝宝餐'
+    ),
+    'scalar main_vegetables should still trigger baby sour/scratchy warnings'
+  );
+
+  const missingFileCliResult = spawnSync(
+    process.execPath,
+    [path.join(repoRoot, 'scripts', 'meal-plan-check.js')],
+    { encoding: 'utf8' }
+  );
+  assert.notEqual(missingFileCliResult.status, 0);
+  assert.match(
+    missingFileCliResult.stderr,
+    /^Usage: node scripts\/meal-plan-check\.js --file path\/to\/plan\.json --date YYYY-MM-DD\n$/
+  );
+  assert.equal(missingFileCliResult.stderr.includes('at main'), false);
 
   console.log('MEAL_PLAN_DATA_TEST_OK');
 }

@@ -3,6 +3,8 @@ const path = require('node:path');
 const { readSnapshot, readDishMemory } = require('../lib/meal-plan/data');
 const { checkMealPlan } = require('../lib/meal-plan/rule-check');
 
+const USAGE = 'Usage: node scripts/meal-plan-check.js --file path/to/plan.json --date YYYY-MM-DD';
+
 function parseArgs(argv) {
   const args = { file: '', targetDate: '' };
   for (let index = 2; index < argv.length; index += 1) {
@@ -22,7 +24,9 @@ function parseArgs(argv) {
 function main() {
   const args = parseArgs(process.argv);
   if (!args.file) {
-    throw new Error('Usage: node scripts/meal-plan-check.js --file path/to/plan.json --date YYYY-MM-DD');
+    console.error(USAGE);
+    process.exitCode = 1;
+    return;
   }
   const planPath = path.resolve(args.file);
   const plan = JSON.parse(fs.readFileSync(planPath, 'utf8'));
