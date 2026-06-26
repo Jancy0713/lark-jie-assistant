@@ -7,6 +7,7 @@
     "report:daily": "node scripts/generate-daily-report.js",
     "report:today": "node scripts/generate-daily-report.js",
     "meal-plan:context": "node scripts/meal-plan-context.js",
+    "meal-plan:check": "node scripts/meal-plan-check.js",
     "check": "node --check app.js",
     "test:smoke": "node scripts/test-note-smoke.js",
     "test:health": "node scripts/test-health-smoke.js",

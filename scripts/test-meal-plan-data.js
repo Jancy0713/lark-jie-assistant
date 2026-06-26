@@ -233,6 +233,37 @@ function main() {
   assert.ok(context.includes('Candidate Dishes To Prefer'));
   assert.ok(context.includes('普宁豆酱炒番薯叶'));
 
+  const { checkMealPlan } = require('../lib/meal-plan/rule-check');
+  const checkResult = checkMealPlan({
+    targetDate: '2026-06-26',
+    snapshot: seededSnapshot,
+    dishMemory,
+    plan: {
+      date_key: '2026-06-26',
+      dishes: [
+        {
+          name: '茄汁鳕鱼',
+          meal_role: 'baby_dedicated',
+          type: 'baby',
+          main_proteins: ['fish'],
+          main_vegetables: ['tomato'],
+          flavor_tags: ['tomato_sweet_sour']
+        },
+        {
+          name: '随便乱炖',
+          meal_role: 'adult',
+          type: 'mixed',
+          main_proteins: ['beef'],
+          main_vegetables: ['秋葵', '芦笋', '油麦菜'],
+          flavor_tags: ['heavy_sauce']
+        }
+      ]
+    }
+  });
+  assert.ok(checkResult.warnings.some((warning) => warning.kind === 'adult_structure'));
+  assert.ok(checkResult.warnings.some((warning) => warning.kind === 'temporary_restriction'));
+  assert.ok(checkResult.warnings.some((warning) => warning.kind === 'possible_inventory_mashup'));
+
   console.log('MEAL_PLAN_DATA_TEST_OK');
 }
 
