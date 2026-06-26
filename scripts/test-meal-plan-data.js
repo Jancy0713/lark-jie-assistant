@@ -34,13 +34,13 @@ function main() {
   assert.doesNotThrow(() => validateSnapshot(snapshot));
   assert.throws(() => validateSnapshot({ schema_version: 'wrong' }));
 
-  const dishMemory = createEmptyDishMemory();
-  assert.equal(dishMemory.schema_version, 'dish_memory.v1');
-  assert.equal(typeof dishMemory.updated_at, 'string');
-  assert.equal(dishMemory.aliases.西红柿, '番茄');
-  assert.equal(dishMemory.aliases.番茄, '番茄');
-  assert.deepEqual(dishMemory.dishes, []);
-  assert.doesNotThrow(() => validateDishMemory(dishMemory));
+  const emptyDishMemory = createEmptyDishMemory();
+  assert.equal(emptyDishMemory.schema_version, 'dish_memory.v1');
+  assert.equal(typeof emptyDishMemory.updated_at, 'string');
+  assert.equal(emptyDishMemory.aliases.西红柿, '番茄');
+  assert.equal(emptyDishMemory.aliases.番茄, '番茄');
+  assert.deepEqual(emptyDishMemory.dishes, []);
+  assert.doesNotThrow(() => validateDishMemory(emptyDishMemory));
 
   assert.equal(normalizeDishName(' 西红柿炒蛋 '), '番茄炒蛋');
   assert.equal(normalizeDishName('番茄炒蛋'), '番茄炒蛋');
@@ -101,10 +101,10 @@ function main() {
     'snapshot must not contain paused_dishes'
   );
 
-  const seededDishMemory = readDishMemory();
-  assert.ok(seededDishMemory.dishes.some((dish) => dish.name === '普宁豆酱炒番薯叶'));
-  assert.ok(seededDishMemory.dishes.some((dish) => dish.name === '蒜蓉油麦菜'));
-  for (const dish of seededDishMemory.dishes) {
+  const dishMemory = readDishMemory();
+  assert.ok(dishMemory.dishes.some((dish) => dish.name === '普宁豆酱炒番薯叶'));
+  assert.ok(dishMemory.dishes.some((dish) => dish.name === '蒜蓉油麦菜'));
+  for (const dish of dishMemory.dishes) {
     if (dish.last_served_date) {
       assert.ok(
         dish.last_served_date <= seededSnapshot.as_of_date,
@@ -218,6 +218,20 @@ function main() {
     [],
     'missing snapshot should return an empty alert array when no recent state exists'
   );
+
+  const { buildRecommendationContext } = require('../lib/meal-plan/context');
+  const context = buildRecommendationContext({
+    targetDate: '2026-06-26',
+    snapshot: seededSnapshot,
+    dishMemory,
+  });
+  assert.ok(context.includes('# Meal Recommendation Context'));
+  assert.ok(context.includes('Date target: 2026-06-26'));
+  assert.ok(context.includes('Active Temporary Restrictions'));
+  assert.ok(context.includes('爸爸术后恢复'));
+  assert.ok(context.includes('Priority Inventory'));
+  assert.ok(context.includes('Candidate Dishes To Prefer'));
+  assert.ok(context.includes('普宁豆酱炒番薯叶'));
 
   console.log('MEAL_PLAN_DATA_TEST_OK');
 }
