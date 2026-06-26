@@ -116,6 +116,34 @@ function main() {
   const events = readMealEvents();
   assert.ok(events.some((event) => event.type === 'actual'));
 
+  const { collectRotationAlerts } = require('../lib/meal-plan/rotation');
+  const rotationAlerts = collectRotationAlerts({
+    targetDate: '2026-06-26',
+    snapshot: {
+      ...seededSnapshot,
+      recent_served: {
+        dishes: [
+          { date: '2026-06-25', name: '茄汁鳕鱼', meal_role: 'baby_dedicated', status: 'served' }
+        ],
+        proteins: [{ date: '2026-06-25', value: 'fish', source: 'baby_dedicated' }],
+        vegetables: [{ date: '2026-06-25', value: 'tomato', source: 'baby_dedicated' }],
+        flavors: [{ date: '2026-06-25', value: 'tomato_sweet_sour', source: 'baby_dedicated' }]
+      }
+    },
+    plannedDishes: [
+      {
+        name: '茄汁鳕鱼',
+        main_proteins: ['fish'],
+        main_vegetables: ['tomato'],
+        flavor_tags: ['tomato_sweet_sour']
+      }
+    ]
+  });
+  assert.ok(rotationAlerts.some((alert) => alert.kind === 'same_dish'));
+  assert.ok(rotationAlerts.some((alert) => alert.kind === 'main_protein'));
+  assert.ok(rotationAlerts.some((alert) => alert.kind === 'main_vegetable'));
+  assert.ok(rotationAlerts.some((alert) => alert.kind === 'heavy_flavor'));
+
   console.log('MEAL_PLAN_DATA_TEST_OK');
 }
 
