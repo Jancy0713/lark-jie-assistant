@@ -11,14 +11,23 @@ const {
 } = require('../lib/meal-plan/data');
 
 function main() {
-  assert.equal(DEFAULT_ROTATION_RULES.same_dish_cooldown_days, 7);
-  assert.equal(DEFAULT_ROTATION_RULES.main_protein_cooldown_days, 3);
-  assert.equal(DEFAULT_ROTATION_RULES.main_vegetable_cooldown_days, 2);
-  assert.equal(DEFAULT_ROTATION_RULES.heavy_flavor_cooldown_days, 5);
+  assert.deepEqual(DEFAULT_ROTATION_RULES, {
+    same_dish_cooldown_days: 7,
+    main_protein_cooldown_days: 3,
+    main_vegetable_cooldown_days: 2,
+    heavy_flavor_cooldown_days: 5,
+    egg_max_per_7_days: 3,
+    shiitake_max_per_7_days: 2,
+    baby_fish_min_per_7_days: 1,
+    baby_shrimp_min_per_7_days: 1,
+    short_life_inventory_can_override: true,
+    short_life_daily_green_vegetable_limit: 2,
+  });
 
   const snapshot = createEmptySnapshot('2026-06-25');
   assert.equal(snapshot.schema_version, 'meal_snapshot.v1');
   assert.equal(snapshot.as_of_date, '2026-06-25');
+  assert.equal(typeof snapshot.updated_at, 'string');
   assert.deepEqual(snapshot.rotation_rules, DEFAULT_ROTATION_RULES);
   assert.doesNotThrow(() => validateSnapshot(snapshot));
 
