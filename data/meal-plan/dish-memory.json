@@ -1,0 +1,74 @@
+{
+  "schema_version": "dish_memory.v1",
+  "updated_at": "2026-06-25T22:00:00.000+08:00",
+  "aliases": {
+    "西红柿": "番茄",
+    "番茄": "番茄"
+  },
+  "dishes": [
+    {
+      "name": "普宁豆酱炒番薯叶",
+      "category": "trusted",
+      "meal_roles": ["vegetarian"],
+      "main_proteins": [],
+      "main_vegetables": ["番薯叶"],
+      "flavor_tags": ["bean_paste", "savory"],
+      "method_tags": ["stir_fry"],
+      "liked_by": ["family"],
+      "warnings": ["豆酱偏咸，少量使用，不额外加盐"],
+      "suitable_for_baby": false,
+      "mom_suitability": "limit",
+      "last_served_date": "2026-06-16",
+      "repeat_after_days": 7,
+      "notes": "有番薯叶库存时可优先复做，但不要高频"
+    },
+    {
+      "name": "蒜蓉油麦菜",
+      "category": "acceptable",
+      "meal_roles": ["vegetarian"],
+      "main_proteins": [],
+      "main_vegetables": ["油麦菜"],
+      "flavor_tags": ["garlic", "light_savory"],
+      "method_tags": ["stir_fry"],
+      "liked_by": ["family"],
+      "warnings": ["熟蒜蓉少量，不放豆豉不放辣"],
+      "suitable_for_baby": true,
+      "mom_suitability": "ok",
+      "last_served_date": "2026-06-28",
+      "repeat_after_days": 7,
+      "notes": "清淡素菜，可作为库存消耗型配菜"
+    },
+    {
+      "name": "上汤娃娃菜",
+      "category": "acceptable",
+      "meal_roles": ["vegetarian"],
+      "main_proteins": ["egg"],
+      "main_vegetables": ["娃娃菜"],
+      "flavor_tags": ["savory_soup"],
+      "method_tags": ["simmer"],
+      "liked_by": ["family"],
+      "warnings": ["咸鸭蛋要用熟咸鸭蛋，生咸鸭蛋版本一般"],
+      "suitable_for_baby": false,
+      "mom_suitability": "limit",
+      "last_served_date": "2026-06-14",
+      "repeat_after_days": 7,
+      "notes": "可再试，但注意盐分"
+    },
+    {
+      "name": "芦笋口蘑虾仁",
+      "category": "experimental",
+      "meal_roles": ["mixed"],
+      "main_proteins": ["shrimp"],
+      "main_vegetables": ["芦笋", "口蘑"],
+      "flavor_tags": ["light_savory"],
+      "method_tags": ["stir_fry"],
+      "liked_by": [],
+      "warnings": ["虾仁全熟，宝宝从加黑椒前分清淡版"],
+      "suitable_for_baby": true,
+      "mom_suitability": "limit",
+      "last_served_date": null,
+      "repeat_after_days": 7,
+      "notes": "用户指定过的菜，计划未执行时不计入实际吃过"
+    }
+  ]
+}

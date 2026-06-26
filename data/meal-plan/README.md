@@ -1,26 +1,21 @@
 # 每日食谱项目数据目录
 
-当前目录用于后续保存每日食谱项目的结构化数据。
+当前目录保存每日食谱项目的机器可读数据层。人类可读记录仍在 `docs/meal-plan`。
 
-当前主要入口先放在文档目录：
+## 当前文件
+
+- `events.jsonl`：后续增量事实日志，记录计划、实际执行、库存变化、反馈和临时限制。
+- `snapshot.json`：当前推荐所需的可信状态快照。
+- `dish-memory.json`：轻量候选菜库，用于优先复用真实可执行或已验证的家常菜。
+- `recommendation-context.md`：由脚本生成的 AI 推荐上下文，默认不要手工编辑。
+
+## 人类可读入口
 
 - `docs/meal-plan/user/fridge-inventory.md`
 - `docs/meal-plan/user/plans/YYYY-MM/YYYY-MM-DD.md`
 - `docs/meal-plan/ai/rolling-30-days.md`
-- `docs/meal-plan/ai/inventory-maintenance.md`
-- `docs/meal-plan/ai/daily-operation-rules.md`
-- `docs/meal-plan/archives/YYYY-MM-summary.md`
 - `docs/meal-plan/user/preferences-summary.md`
 
-本目录保留给未来程序化入库使用。建议文件：
+## 设计文档
 
-- `plans.jsonl`：计划食谱。
-- `actuals.jsonl`：每天实际执行记录。
-- `inventory-events.jsonl`：库存新增、消耗、确认还有、可能吃完。
-- `preferences.jsonl`：稳定偏好、避雷和长期迭代结论。
-
-当前先不创建空 JSONL 文件，避免误认为已有正式记录。
-
-记录结构见：
-
-- `docs/meal-plan/ai/recording-schema.md`
+- `docs/superpowers/specs/2026-06-25-meal-plan-data-layer-design.md`

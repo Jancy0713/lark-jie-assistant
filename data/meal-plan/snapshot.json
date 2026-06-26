@@ -1,0 +1,102 @@
+{
+  "schema_version": "meal_snapshot.v1",
+  "updated_at": "2026-06-25T22:00:00.000+08:00",
+  "as_of_date": "2026-06-25",
+  "inventory": {
+    "priority": [
+      { "name": "娃娃菜", "storage": "冷藏", "shelf_life": "short", "status": "有", "purchase_date": "2026-06-20", "notes": "当前只认 2026-06-20 新买批次" },
+      { "name": "秋葵", "storage": "冷藏", "shelf_life": "short", "status": "有", "purchase_date": "2026-06-17", "notes": "相对多，可优先消耗" },
+      { "name": "芦笋", "storage": "冷藏", "shelf_life": "short", "status": "有", "purchase_date": "2026-06-17", "notes": "每天只消耗 1-2 种库存青菜" },
+      { "name": "彩椒/甜椒", "storage": "冷藏", "shelf_life": "short", "status": "有", "purchase_date": "2026-06-17", "notes": "每天只消耗 1-2 种库存青菜" },
+      { "name": "油麦菜", "storage": "冷藏", "shelf_life": "short", "status": "有", "purchase_date": "2026-06-25确认", "notes": "重新确认有库存" },
+      { "name": "金针菇", "storage": "冷藏", "shelf_life": "short", "status": "剩约一半", "purchase_date": "2026-06-21", "notes": "尽快吃" }
+    ],
+    "refrigerated": [
+      { "name": "土豆", "shelf_life": "medium", "status": "有", "notes": "冷藏保存，避免发芽" },
+      { "name": "胡萝卜", "shelf_life": "medium", "status": "剩约一半", "purchase_date": "2026-06-21", "notes": "可做配菜/宝宝菜" },
+      { "name": "鸡蛋（宝宝）", "shelf_life": "medium", "status": "有", "purchase_date": "2026-06-07", "notes": "宝宝用蛋要全熟" },
+      { "name": "鸡蛋（大人）", "shelf_life": "medium", "status": "有", "purchase_date": "2026-06-17", "notes": "常备用蛋，不每天安排" }
+    ],
+    "frozen": [
+      { "name": "牛肉上脑卷", "status": "有", "purchase_date": "2026-06-17", "notes": "宝宝吃牛肉需剪碎或炖软" },
+      { "name": "羊肉卷", "status": "有", "purchase_date": "2026-06-20", "notes": "和牛肉卷注意轮换" },
+      { "name": "阿根廷红虾", "status": "有", "notes": "宝宝专用，每周至少 1 次虾" },
+      { "name": "阿拉斯加狭鳕鱼颈背肉", "status": "有", "notes": "宝宝专用，每周至少 1 次鱼" },
+      { "name": "大虾仁", "status": "有", "notes": "家庭餐可用，海鲜类妈妈适量" }
+    ],
+    "pantry": [
+      { "name": "干腐竹", "status": "有", "notes": "豆制品，妈妈适量" },
+      { "name": "干牛肝菌", "status": "有", "notes": "菌菇低频" }
+    ],
+    "sauces": [
+      { "name": "牛肉饭汁", "status": "有", "purchase_date": "2026-06-25", "notes": "偏甜咸，控量；爸爸术后一周和宝宝餐不优先用" },
+      { "name": "烧鸟汁", "status": "有", "purchase_date": "2026-06-25", "notes": "偏甜咸，控量" },
+      { "name": "烤鳗鱼汁", "status": "有", "purchase_date": "2026-06-25", "notes": "偏甜咸，控量" },
+      { "name": "普宁豆酱", "status": "有", "notes": "偏咸，少量使用" },
+      { "name": "豆豉", "status": "有", "notes": "偏咸，少量使用" }
+    ],
+    "possibly_unavailable": [
+      { "name": "鲜豌豆", "notes": "2026-06-12 购入，如仍有需优先确认" },
+      { "name": "羊肚菌", "notes": "不确定是否还有" }
+    ]
+  },
+  "recent_served": {
+    "dishes": [
+      { "date": "2026-06-25", "name": "茄汁鳕鱼", "meal_role": "baby_dedicated", "status": "served" },
+      { "date": "2026-06-21", "name": "上脑卷万物", "meal_role": "adult", "status": "served" },
+      { "date": "2026-06-21", "name": "娃娃菜梗玉米牛肉焖饭", "meal_role": "adult", "status": "served" }
+    ],
+    "proteins": [
+      { "date": "2026-06-25", "value": "fish", "source": "baby_dedicated" },
+      { "date": "2026-06-21", "value": "beef", "source": "adult" }
+    ],
+    "vegetables": [
+      { "date": "2026-06-25", "value": "tomato", "source": "baby_dedicated" },
+      { "date": "2026-06-21", "value": "金针菇", "source": "adult" },
+      { "date": "2026-06-21", "value": "娃娃菜", "source": "adult" }
+    ],
+    "flavors": [
+      { "date": "2026-06-25", "value": "tomato_sweet_sour", "source": "baby_dedicated" },
+      { "date": "2026-06-21", "value": "light_savory", "source": "adult" }
+    ]
+  },
+  "weekly_goals": {
+    "baby_fish_served_dates": ["2026-06-25"],
+    "baby_shrimp_served_dates": [],
+    "egg_served_dates": [],
+    "shiitake_served_dates": []
+  },
+  "temporary_restrictions": [
+    {
+      "subject": "family",
+      "start_date": "2026-06-26",
+      "end_date": "2026-07-02",
+      "rule": "no_spicy",
+      "reason": "爸爸术后恢复，家庭餐一周不做辣，整体少油少盐、清淡易消化"
+    },
+    {
+      "subject": "baby",
+      "start_date": "2026-06-25",
+      "end_date": null,
+      "rule": "avoid_sour_and_scratchy_food",
+      "reason": "宝宝口腔溃疡，短期不安排番茄、醋味、过酸和刮嘴食物"
+    }
+  ],
+  "rotation_rules": {
+    "same_dish_cooldown_days": 7,
+    "main_protein_cooldown_days": 3,
+    "main_vegetable_cooldown_days": 2,
+    "heavy_flavor_cooldown_days": 5,
+    "egg_max_per_7_days": 3,
+    "shiitake_max_per_7_days": 2,
+    "baby_fish_min_per_7_days": 1,
+    "baby_shrimp_min_per_7_days": 1,
+    "short_life_inventory_can_override": true,
+    "short_life_daily_green_vegetable_limit": 2
+  },
+  "open_questions": [
+    "鲜豌豆是否仍有",
+    "羊肚菌是否仍有",
+    "每天短保青菜只消耗 1-2 种，避免全部排列组合"
+  ]
+}

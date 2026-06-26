@@ -81,6 +81,33 @@ function main() {
     path.join(repoRoot, 'data', 'meal-plan', 'recommendation-context.md')
   );
 
+  const { readSnapshot, readDishMemory, readMealEvents } = require('../lib/meal-plan/data');
+  const seededSnapshot = readSnapshot();
+  assert.equal(seededSnapshot.schema_version, 'meal_snapshot.v1');
+  assert.equal(seededSnapshot.as_of_date, '2026-06-25');
+  assert.ok(
+    seededSnapshot.temporary_restrictions.some((item) => item.rule === 'no_spicy'),
+    'snapshot should include dad recovery no-spicy restriction'
+  );
+  assert.ok(
+    seededSnapshot.temporary_restrictions.some(
+      (item) => item.rule === 'avoid_sour_and_scratchy_food'
+    ),
+    'snapshot should include baby mouth ulcer restriction'
+  );
+  assert.equal(
+    Object.prototype.hasOwnProperty.call(seededSnapshot, 'paused_dishes'),
+    false,
+    'snapshot must not contain paused_dishes'
+  );
+
+  const seededDishMemory = readDishMemory();
+  assert.ok(seededDishMemory.dishes.some((dish) => dish.name === '普宁豆酱炒番薯叶'));
+  assert.ok(seededDishMemory.dishes.some((dish) => dish.name === '蒜蓉油麦菜'));
+
+  const events = readMealEvents();
+  assert.ok(events.some((event) => event.type === 'actual'));
+
   console.log('MEAL_PLAN_DATA_TEST_OK');
 }
 
