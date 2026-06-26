@@ -104,6 +104,14 @@ function main() {
   const seededDishMemory = readDishMemory();
   assert.ok(seededDishMemory.dishes.some((dish) => dish.name === '普宁豆酱炒番薯叶'));
   assert.ok(seededDishMemory.dishes.some((dish) => dish.name === '蒜蓉油麦菜'));
+  for (const dish of seededDishMemory.dishes) {
+    if (dish.last_served_date) {
+      assert.ok(
+        dish.last_served_date <= seededSnapshot.as_of_date,
+        `${dish.name}.last_served_date must not be after snapshot.as_of_date`
+      );
+    }
+  }
 
   const events = readMealEvents();
   assert.ok(events.some((event) => event.type === 'actual'));

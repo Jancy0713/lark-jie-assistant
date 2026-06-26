@@ -8,7 +8,7 @@
       { "name": "秋葵", "storage": "冷藏", "shelf_life": "short", "status": "有", "purchase_date": "2026-06-17", "notes": "相对多，可优先消耗" },
       { "name": "芦笋", "storage": "冷藏", "shelf_life": "short", "status": "有", "purchase_date": "2026-06-17", "notes": "每天只消耗 1-2 种库存青菜" },
       { "name": "彩椒/甜椒", "storage": "冷藏", "shelf_life": "short", "status": "有", "purchase_date": "2026-06-17", "notes": "每天只消耗 1-2 种库存青菜" },
-      { "name": "油麦菜", "storage": "冷藏", "shelf_life": "short", "status": "有", "purchase_date": "2026-06-25确认", "notes": "重新确认有库存" },
+      { "name": "油麦菜", "storage": "冷藏", "shelf_life": "short", "status": "有", "purchase_date": null, "notes": "2026-06-25 重新确认有库存" },
       { "name": "金针菇", "storage": "冷藏", "shelf_life": "short", "status": "剩约一半", "purchase_date": "2026-06-21", "notes": "尽快吃" }
     ],
     "refrigerated": [
