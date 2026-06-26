@@ -4,6 +4,8 @@ const path = require('node:path');
 
 const {
   DEFAULT_ROTATION_RULES,
+  RECOMMENDATION_CONTEXT_FILE,
+  createEmptyDishMemory,
   createEmptySnapshot,
   normalizeDishName,
   validateSnapshot,
@@ -30,6 +32,15 @@ function main() {
   assert.equal(typeof snapshot.updated_at, 'string');
   assert.deepEqual(snapshot.rotation_rules, DEFAULT_ROTATION_RULES);
   assert.doesNotThrow(() => validateSnapshot(snapshot));
+  assert.throws(() => validateSnapshot({ schema_version: 'wrong' }));
+
+  const dishMemory = createEmptyDishMemory();
+  assert.equal(dishMemory.schema_version, 'dish_memory.v1');
+  assert.equal(typeof dishMemory.updated_at, 'string');
+  assert.equal(dishMemory.aliases.西红柿, '番茄');
+  assert.equal(dishMemory.aliases.番茄, '番茄');
+  assert.deepEqual(dishMemory.dishes, []);
+  assert.doesNotThrow(() => validateDishMemory(dishMemory));
 
   assert.equal(normalizeDishName(' 西红柿炒蛋 '), '番茄炒蛋');
   assert.equal(normalizeDishName('番茄炒蛋'), '番茄炒蛋');
@@ -59,9 +70,16 @@ function main() {
       ]
     })
   );
+  assert.throws(() =>
+    validateDishMemory({ schema_version: 'dish_memory.v1', dishes: [{ name: '' }] })
+  );
 
   const repoRoot = path.resolve(__dirname, '..');
   assert.ok(fs.existsSync(path.join(repoRoot, 'data', 'meal-plan', 'README.md')));
+  assert.equal(
+    RECOMMENDATION_CONTEXT_FILE,
+    path.join(repoRoot, 'data', 'meal-plan', 'recommendation-context.md')
+  );
 
   console.log('MEAL_PLAN_DATA_TEST_OK');
 }
