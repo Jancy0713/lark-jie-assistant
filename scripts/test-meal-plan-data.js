@@ -1,0 +1,60 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const {
+  DEFAULT_ROTATION_RULES,
+  createEmptySnapshot,
+  normalizeDishName,
+  validateSnapshot,
+  validateDishMemory,
+} = require('../lib/meal-plan/data');
+
+function main() {
+  assert.equal(DEFAULT_ROTATION_RULES.same_dish_cooldown_days, 7);
+  assert.equal(DEFAULT_ROTATION_RULES.main_protein_cooldown_days, 3);
+  assert.equal(DEFAULT_ROTATION_RULES.main_vegetable_cooldown_days, 2);
+  assert.equal(DEFAULT_ROTATION_RULES.heavy_flavor_cooldown_days, 5);
+
+  const snapshot = createEmptySnapshot('2026-06-25');
+  assert.equal(snapshot.schema_version, 'meal_snapshot.v1');
+  assert.equal(snapshot.as_of_date, '2026-06-25');
+  assert.deepEqual(snapshot.rotation_rules, DEFAULT_ROTATION_RULES);
+  assert.doesNotThrow(() => validateSnapshot(snapshot));
+
+  assert.equal(normalizeDishName(' 西红柿炒蛋 '), '番茄炒蛋');
+  assert.equal(normalizeDishName('番茄炒蛋'), '番茄炒蛋');
+
+  assert.doesNotThrow(() =>
+    validateDishMemory({
+      schema_version: 'dish_memory.v1',
+      updated_at: '2026-06-25T22:00:00.000+08:00',
+      aliases: { 西红柿: '番茄' },
+      dishes: [
+        {
+          name: '蒜蓉油麦菜',
+          category: 'acceptable',
+          meal_roles: ['vegetarian'],
+          main_proteins: [],
+          main_vegetables: ['油麦菜'],
+          flavor_tags: ['garlic', 'light_savory'],
+          method_tags: ['stir_fry'],
+          liked_by: ['family'],
+          warnings: [],
+          suitable_for_baby: true,
+          mom_suitability: 'ok',
+          last_served_date: '2026-06-28',
+          repeat_after_days: 7,
+          notes: '熟蒜蓉少量，不放辣'
+        }
+      ]
+    })
+  );
+
+  const repoRoot = path.resolve(__dirname, '..');
+  assert.ok(fs.existsSync(path.join(repoRoot, 'data', 'meal-plan', 'README.md')));
+
+  console.log('MEAL_PLAN_DATA_TEST_OK');
+}
+
+main();

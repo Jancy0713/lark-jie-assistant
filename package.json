@@ -9,6 +9,7 @@
     "check": "node --check app.js",
     "test:smoke": "node scripts/test-note-smoke.js",
     "test:health": "node scripts/test-health-smoke.js",
+    "test:meal-plan": "node scripts/test-meal-plan-data.js",
     "test:baby": "node scripts/test-baby-e2e.js",
     "test:baby:multi": "node scripts/test-baby-e2e.js --rounds 3",
     "test:baby:verbose": "node scripts/test-baby-e2e.js --verbose"
