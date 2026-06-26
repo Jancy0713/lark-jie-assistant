@@ -146,7 +146,28 @@
 - [家庭档案与饮食约束](shared/family-profile.md)
 - [食品安全与稳定饮食边界](shared/food-safety-rules.md)
 
-## 9. 后续工作入口
+## 9. 机器可读数据层
+
+菜谱项目新增本地结构化数据层：
+
+- `data/meal-plan/events.jsonl`：增量事实日志。
+- `data/meal-plan/snapshot.json`：当前推荐状态。
+- `data/meal-plan/dish-memory.json`：轻量候选菜库。
+- `data/meal-plan/recommendation-context.md`：生成食谱前优先读取的短上下文。
+
+生成新食谱前，优先运行：
+
+```text
+npm run meal-plan:context -- --date YYYY-MM-DD
+```
+
+如果把 AI 输出整理成 JSON 计划，可运行：
+
+```text
+npm run meal-plan:check -- --file /path/to/plan.json --date YYYY-MM-DD
+```
+
+## 10. 后续工作入口
 
 后续需要 AI 协助制定食谱时，直接使用：
 

@@ -16,15 +16,11 @@
 
 按顺序读取：
 
-1. `../shared/family-profile.md`
-2. `../shared/food-safety-rules.md`
-3. `../user/fridge-inventory.md`
-4. `../user/preferences-summary.md`
-5. `inventory-maintenance.md`
-6. `daily-operation-rules.md`
-7. `rolling-30-days.md`
-8. 最近 3-7 天的 `../user/plans/YYYY-MM/YYYY-MM-DD.md`
-9. `../archives/` 下已有归档摘要
+1. `../../data/meal-plan/recommendation-context.md`
+2. `../shared/family-profile.md`
+3. `../shared/food-safety-rules.md`
+4. `../user/fridge-inventory.md`
+5. `../user/preferences-summary.md`
 
 最近几天的每日文档中，优先看“实际菜单”。没有实际菜单时，再参考“计划菜单”。
 
@@ -35,6 +31,7 @@
 - 宝宝专用菜不计入大人 2 荤 1 素。
 - 如果宝宝单独做鱼、虾或其他宝宝菜，当天应额外列出“宝宝专用菜”。
 - 菜名和做法要像真实可执行的家常菜。不要为了消耗库存拼出听起来奇怪、缺少依据的组合；如果只是备选尝试，要明确标注为备选。
+- 优先从 `../../data/meal-plan/dish-memory.json` 中的 trusted / acceptable 菜品模式选择；如果缺关键食材，可以列采购建议，不要为了库存硬拼陌生组合。
 - 用户给出具体参考菜谱、图片或做法时，优先按用户参考的食材和风味调整。
 
 ## 4. 库存逻辑

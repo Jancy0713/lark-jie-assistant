@@ -17,6 +17,14 @@
 9. 更新库存、每日文档、滚动记录。
 10. 再生成或调整食谱。
 
+完成每日同步后，应运行或等待本地数据层更新：
+
+1. 新增结构化事实到 `data/meal-plan/events.jsonl`。
+2. 更新 `data/meal-plan/snapshot.json`。
+3. 更新 `data/meal-plan/dish-memory.json` 中的最近出现日期和反馈。
+4. 运行 `npm run meal-plan:context -- --date YYYY-MM-DD` 生成推荐上下文。
+5. 生成食谱后，可用 `npm run meal-plan:check -- --file <plan.json> --date YYYY-MM-DD` 做规则检查。
+
 ## 2. 每日文档维护
 
 每日文档位置：
