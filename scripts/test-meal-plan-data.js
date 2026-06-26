@@ -144,6 +144,81 @@ function main() {
   assert.ok(rotationAlerts.some((alert) => alert.kind === 'main_vegetable'));
   assert.ok(rotationAlerts.some((alert) => alert.kind === 'heavy_flavor'));
 
+  const boundaryAlerts = collectRotationAlerts({
+    targetDate: '2026-06-26',
+    snapshot: {
+      ...seededSnapshot,
+      recent_served: {
+        dishes: [{ date: '2026-06-19', name: '茄汁鳕鱼', status: 'served' }],
+        proteins: [],
+        vegetables: [],
+        flavors: []
+      }
+    },
+    plannedDishes: [{ name: '茄汁鳕鱼' }]
+  });
+  assert.equal(
+    boundaryAlerts.some((alert) => alert.kind === 'same_dish'),
+    false,
+    'same dish served exactly at cooldown boundary should not alert'
+  );
+
+  const plannedSkippedAlerts = collectRotationAlerts({
+    targetDate: '2026-06-26',
+    snapshot: {
+      ...seededSnapshot,
+      recent_served: {
+        dishes: [
+          { date: '2026-06-25', name: '茄汁鳕鱼', status: 'planned' },
+          { date: '2026-06-24', name: '茄汁鳕鱼', status: 'skipped' }
+        ],
+        proteins: [],
+        vegetables: [],
+        flavors: []
+      }
+    },
+    plannedDishes: [{ name: '茄汁鳕鱼' }]
+  });
+  assert.equal(
+    plannedSkippedAlerts.some((alert) => alert.kind === 'same_dish'),
+    false,
+    'planned or skipped same-dish history should not alert'
+  );
+
+  const duplicateDimensionAlerts = collectRotationAlerts({
+    targetDate: '2026-06-26',
+    snapshot: {
+      ...seededSnapshot,
+      recent_served: {
+        dishes: [],
+        proteins: [{ date: '2026-06-25', value: 'fish', source: 'baby_dedicated' }],
+        vegetables: [],
+        flavors: []
+      }
+    },
+    plannedDishes: [
+      { name: '清蒸鳕鱼', main_proteins: ['fish'] },
+      { name: '番茄鱼片', main_proteins: ['fish'] }
+    ]
+  }).filter(
+    (alert) =>
+      alert.kind === 'main_protein' && alert.value === 'fish' && alert.recent_date === '2026-06-25'
+  );
+  assert.equal(
+    duplicateDimensionAlerts.length,
+    1,
+    'duplicate dimension values across planned dishes should dedupe by kind/value/recent_date'
+  );
+
+  assert.deepEqual(
+    collectRotationAlerts({
+      targetDate: '2026-06-26',
+      plannedDishes: [{ name: '茄汁鳕鱼', main_proteins: ['fish'] }]
+    }),
+    [],
+    'missing snapshot should return an empty alert array when no recent state exists'
+  );
+
   console.log('MEAL_PLAN_DATA_TEST_OK');
 }
 
